@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
+import { Check } from 'lucide-react'
 import { weeklyActions } from '../data/weeklyActions'
-import { Sparkles } from 'lucide-react'
 import { getProgress } from '../hooks/useLocalStorage'
 
 export default function Dashboard({ completedActions, journalEntries }) {
@@ -10,6 +10,8 @@ export default function Dashboard({ completedActions, journalEntries }) {
     const done = week.actions.filter(a => completedActions[a.id]).length
     return { ...week, done, total: week.actions.length, pct: Math.round((done / week.actions.length) * 100) }
   })
+
+  const weeksDone = weeks.filter(w => w.pct === 100).length
 
   const confidenceTrend = useMemo(() => {
     if (!journalEntries?.length) return []
@@ -25,149 +27,203 @@ export default function Dashboard({ completedActions, journalEntries }) {
     : "You did it! You belong here. 🎉"
 
   return (
-    <div className="space-y-8 md:space-y-10">
-
-      {/* ── Mobile Header ── */}
-      <div className="text-center pt-3 md:hidden">
-        <img src="/yau-logo.png" alt="Your Aussie Uncle" className="w-14 h-14 mx-auto mb-3 rounded-xl" />
-        <h1 className="font-display text-[1.75rem] text-text leading-tight">
-          Workplace<br />
-          <span className="font-display-italic gradient-text text-[1.85rem]">Action Planner</span>
-        </h1>
-        <p className="text-text-secondary text-[0.8rem] mt-3">5 weeks to workplace confidence</p>
-      </div>
-
-      {/* ── Desktop Header ── */}
-      <div className="hidden md:flex items-end justify-between">
-        <div className="flex items-center gap-4">
-          <img src="/yau-logo.png" alt="Your Aussie Uncle" className="w-12 h-12 rounded-xl" />
-          <div>
-            <h1 className="font-display text-[2.25rem] text-text leading-none">Dashboard</h1>
-            <p className="text-text-secondary text-[0.9rem] mt-2">Your progress at a glance</p>
-          </div>
+    <div className="space-y-8 lg:space-y-10">
+      {/* ── Single Page Header (one <h1> across mobile + desktop) ── */}
+      <div className="flex items-center gap-3.5">
+        <div className="w-11 h-11 rounded-xl bg-navy p-1.5 flex items-center justify-center shrink-0 md:hidden">
+          <img
+            src="/yau-logo.png"
+            alt="Your Aussie Uncle"
+            className="w-full h-full object-contain"
+          />
         </div>
-        <p className="font-display-italic text-text-secondary text-[0.9rem] max-w-xs text-right leading-snug">{msg}</p>
+        <div className="min-w-0">
+          <h1 className="font-display text-[1.625rem] md:text-[2rem] font-bold text-ink leading-[1.15] tracking-[-0.025em]">
+            Workplace Action Planner
+          </h1>
+          <p className="text-[0.9375rem] text-ink-secondary mt-1">
+            5 weeks to workplace confidence
+          </p>
+        </div>
       </div>
 
-      {/* ── Hero Progress ── */}
-      <div className="card-glow p-6 md:p-10 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-primary/[0.05] to-transparent rounded-bl-full" />
-        <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-cyan/[0.03] to-transparent rounded-tr-full" />
+      {/* ── Asymmetric Workbench Grid (5-col summary + 7-col weekly list on desktop) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
 
-        <div className="relative">
-          <div className="flex items-end justify-between mb-6 md:mb-8">
-            <div>
-              <p className="text-text-secondary text-[0.7rem] font-semibold uppercase tracking-[0.15em] mb-2">Overall Progress</p>
-              <p className="font-display gradient-text leading-none"><span className="text-[3.5rem] md:text-[5rem]">{pct}</span><span className="text-[1.75rem] md:text-[2.5rem]">%</span></p>
+        {/* ── Left Column: One Hero Card + 4-Stat Ledger + Confidence Trend ── */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+
+          {/* Single Hero Card (Navy #1A1A2E + Cyan #11E8F6 accent) */}
+          <section
+            aria-label="Overall progress"
+            className="bg-navy text-ink-on-navy rounded-2xl p-6 md:p-7"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-[0.875rem] font-medium text-ink-on-navy-muted">
+                Overall progress
+              </p>
+              <span className="text-[0.875rem] font-medium text-ink-on-navy-muted tabular-nums">
+                {completedCount} of {totalActions} actions
+              </span>
             </div>
-            <Sparkles size={36} className="text-primary/30 mb-2" strokeWidth={1.2} />
-          </div>
 
-          <div className="progress-track progress-track-lg">
-            <div className="progress-bar" style={{ width: `${pct}%` }} />
-          </div>
+            <p className="font-display text-[3.25rem] md:text-[3.75rem] font-bold text-ink-on-navy leading-none mt-2.5 tabular-nums">
+              {pct}
+              <span className="text-[1.5rem] md:text-[1.75rem] font-semibold text-accent ml-0.5">%</span>
+            </p>
 
-          {/* Mobile encouragement */}
-          <p className="font-display-italic text-text-secondary text-[0.8rem] mt-5 md:hidden leading-relaxed">{msg}</p>
-        </div>
-      </div>
-
-      {/* ── Stats Row ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
-        <div className="card p-5 md:p-7 text-center">
-          <p className="font-display text-[2rem] md:text-[2.5rem] text-cyan leading-none">{completedCount}</p>
-          <p className="text-text-secondary text-[0.65rem] mt-2 font-semibold uppercase tracking-[0.15em]">Done</p>
-        </div>
-        <div className="card p-5 md:p-7 text-center">
-          <p className="font-display text-[2rem] md:text-[2.5rem] text-orange leading-none">{totalActions - completedCount}</p>
-          <p className="text-text-secondary text-[0.65rem] mt-2 font-semibold uppercase tracking-[0.15em]">Remaining</p>
-        </div>
-        <div className="card p-5 md:p-7 text-center hidden md:block">
-          <p className="font-display text-[2.5rem] text-lime leading-none">{journalEntries?.length || 0}</p>
-          <p className="text-text-secondary text-[0.65rem] mt-2 font-semibold uppercase tracking-[0.15em]">Reflections</p>
-        </div>
-        <div className="card p-5 md:p-7 text-center hidden md:block">
-          <p className="font-display text-[2.5rem] text-primary leading-none">{weeks.filter(w => w.pct === 100).length}</p>
-          <p className="text-text-secondary text-[0.65rem] mt-2 font-semibold uppercase tracking-[0.15em]">Weeks Done</p>
-        </div>
-      </div>
-
-      {/* ── Weekly Progress ── */}
-      <div>
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-[0.7rem] uppercase tracking-[0.2em] text-text-secondary font-semibold">Weekly Progress</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {weeks.map((w, i) => (
             <div
-              key={w.week}
-              className="card p-5 md:p-7 flex flex-col gap-4"
-              style={{
-                animation: `enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.08}s both`,
-                borderLeftWidth: '3px',
-                borderLeftColor: w.pct === 100 ? 'var(--color-success)' : w.pct > 0 ? 'var(--color-primary)' : 'rgba(255,255,255,0.04)'
-              }}
+              className="mt-5 h-2.5 rounded-full bg-white/15 overflow-hidden"
+              role="progressbar"
+              aria-label="Overall actions completed"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3.5">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-[0.75rem] font-bold ${
-                    w.pct === 100 ? 'bg-success-light text-success' : 'bg-primary-light text-primary'
-                  }`}>
-                    {w.pct === 100 ? (
-                      <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : `W${w.week}`}
-                  </div>
-                  <div>
-                    <p className="text-[0.875rem] font-semibold text-text">{w.title}</p>
-                    <p className="text-[0.75rem] text-text-secondary">{w.done} of {w.total} actions</p>
-                  </div>
-                </div>
-                <span className={`font-display ${w.pct === 100 ? 'text-success' : w.pct > 0 ? 'text-primary' : 'text-text-tertiary'}`}>
-                  <span className="text-[1.25rem]">{w.pct}</span><span className="text-[0.75rem]">%</span>
-                </span>
+              <div
+                className="w-full h-full rounded-full bg-accent transition-transform duration-[380ms] ease-[var(--ease-out)]"
+                style={{ transform: `translateX(-${100 - pct}%)` }}
+              />
+            </div>
+
+            <p className="text-[0.9375rem] text-ink-on-navy mt-4 leading-relaxed">
+              {msg}
+            </p>
+          </section>
+
+          {/* All 4 Stats Ledger (visible on mobile AND desktop) */}
+          <section aria-label="Summary numbers">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-px bg-rule border border-rule rounded-xl overflow-hidden">
+              <div className="bg-paper px-4 py-3.5">
+                <p className="font-display text-[1.5rem] font-bold text-ink leading-none tabular-nums">
+                  {completedCount}
+                </p>
+                <p className="text-[0.75rem] font-medium text-ink-muted mt-1.5">
+                  Actions done
+                </p>
               </div>
-              <div className="progress-track">
-                <div className="progress-bar" style={{ width: `${w.pct}%` }} />
+              <div className="bg-paper px-4 py-3.5">
+                <p className="font-display text-[1.5rem] font-bold text-ink leading-none tabular-nums">
+                  {totalActions - completedCount}
+                </p>
+                <p className="text-[0.75rem] font-medium text-ink-muted mt-1.5">
+                  Remaining
+                </p>
+              </div>
+              <div className="bg-paper px-4 py-3.5">
+                <p className="font-display text-[1.5rem] font-bold text-ink leading-none tabular-nums">
+                  {weeksDone}
+                  <span className="text-[0.9375rem] font-normal text-ink-muted"> / {weeks.length}</span>
+                </p>
+                <p className="text-[0.75rem] font-medium text-ink-muted mt-1.5">
+                  Weeks complete
+                </p>
+              </div>
+              <div className="bg-paper px-4 py-3.5">
+                <p className="font-display text-[1.5rem] font-bold text-ink leading-none tabular-nums">
+                  {journalEntries?.length || 0}
+                </p>
+                <p className="text-[0.75rem] font-medium text-ink-muted mt-1.5">
+                  Reflections
+                </p>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          </section>
 
-      {/* ── Confidence Trend ── */}
-      {confidenceTrend.length > 0 && (
-        <div className="card p-6 md:p-8">
-          <h2 className="text-[0.7rem] uppercase tracking-[0.2em] text-text-secondary font-semibold mb-6">Confidence Trend</h2>
-          <div className="flex items-end gap-4">
-            {confidenceTrend.map((e, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-2">
-                <span className="text-[0.8rem] font-semibold text-text">{e.val}</span>
-                <div className="w-full h-24 flex items-end">
-                <div
-                  className="w-full rounded-lg"
-                  style={{
-                    height: `${(e.val / 10) * 100}%`,
-                    background: e.val >= 7 ? 'linear-gradient(to top, #D2FF42, #D2FF4260)' :
-                      e.val >= 4 ? 'linear-gradient(to top, #FDA400, #FDA40060)' :
-                      'linear-gradient(to top, #FF65BE, #FF65BE60)',
-                    transition: 'height 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-                  }}
-                />
-                </div>
-                <span className="text-[0.65rem] text-text-tertiary font-medium">W{e.week}</span>
+          {/* Confidence over time (when journal entries exist) */}
+          {confidenceTrend.length > 0 && (
+            <section className="pt-2 border-t border-rule">
+              <h2 className="font-display text-[1.125rem] font-semibold text-ink">
+                Confidence over time
+              </h2>
+              <p className="text-[0.8125rem] text-ink-muted mt-0.5">
+                From your weekly journal (out of 10)
+              </p>
+
+              <div className="mt-4 flex items-end gap-3.5">
+                {confidenceTrend.map((e, i) => (
+                  <div key={i} className="flex-1 max-w-[3.25rem] flex flex-col items-center gap-1.5">
+                    <span className="text-[0.8125rem] font-semibold text-ink tabular-nums leading-none">
+                      {e.val}
+                    </span>
+                    <div className="w-full h-24 rounded-md bg-paper-2 overflow-hidden">
+                      <div
+                        className="w-full h-full rounded-t-md bg-navy transition-transform duration-[380ms] ease-[var(--ease-out)]"
+                        style={{ transform: `translateY(${100 - (e.val / 10) * 100}%)` }}
+                      />
+                    </div>
+                    <span className="text-[0.75rem] font-medium text-ink-muted tabular-nums">
+                      W{e.week}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </section>
+          )}
         </div>
-      )}
 
-      <p className="text-[0.8rem] text-text-tertiary text-center leading-relaxed">
-        Your progress is saved on this device only. Open the planner in the same browser to keep it.
-      </p>
+        {/* ── Right Column: Flat 5-Week Breakdown List with Hairline Dividers ── */}
+        <section className="lg:col-span-7">
+          <div className="flex items-baseline justify-between gap-4 pb-3 border-b border-rule">
+            <h2 className="font-display text-[1.125rem] md:text-[1.25rem] font-semibold text-ink">
+              Weekly breakdown
+            </h2>
+            <span className="text-[0.8125rem] text-ink-muted tabular-nums">
+              {weeks.length} weeks · {totalActions} actions
+            </span>
+          </div>
 
-      <div className="h-4" />
+          <ul className="divide-y divide-rule border-b border-rule">
+            {weeks.map(w => (
+              <li key={w.week} className="py-4 md:py-5 space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[0.75rem] font-semibold text-ink-muted tabular-nums">
+                        Week {w.week}
+                      </span>
+                      {w.pct === 100 ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.75rem] font-semibold bg-complete-bg text-complete">
+                          <Check size={12} strokeWidth={2.5} aria-hidden="true" />
+                          Complete
+                        </span>
+                      ) : w.pct > 0 ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[0.75rem] font-semibold bg-navy-tint text-navy tabular-nums">
+                          In progress · {w.pct}%
+                        </span>
+                      ) : (
+                        <span className="text-[0.75rem] text-ink-muted">
+                          Not started
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-[1rem] font-semibold text-ink mt-1 leading-snug">
+                      {w.title}
+                    </h3>
+                  </div>
+
+                  <span className="text-[0.875rem] font-medium text-ink-secondary tabular-nums shrink-0 pt-0.5">
+                    {w.done}/{w.total}
+                  </span>
+                </div>
+
+                <div className="h-1.5 rounded-full bg-paper-2 overflow-hidden">
+                  <div
+                    className={`w-full h-full rounded-full transition-transform duration-[380ms] ease-[var(--ease-out)] ${
+                      w.pct === 100 ? 'bg-complete' : 'bg-navy'
+                    }`}
+                    style={{ transform: `translateX(-${100 - w.pct}%)` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <p className="text-[0.8125rem] text-ink-muted mt-5 leading-relaxed">
+            Your progress is saved on this device only. Open the planner in the same browser to keep it.
+          </p>
+        </section>
+      </div>
     </div>
   )
 }

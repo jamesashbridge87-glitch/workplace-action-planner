@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { Plus } from 'lucide-react'
 import { useLocalStorage, isPlainObject } from '../hooks/useLocalStorage'
 
 export default function Goals({ goals, onUpdateGoals }) {
@@ -24,7 +25,11 @@ export default function Goals({ goals, onUpdateGoals }) {
   })
 
   const handleSave = () => {
-    onUpdateGoals({ belongingVision: vision.trim(), weeklyGoals: weeklyGoals.map(g => g.trim()), lastUpdated: new Date().toISOString() })
+    onUpdateGoals({
+      belongingVision: vision.trim(),
+      weeklyGoals: weeklyGoals.map(g => g.trim()),
+      lastUpdated: new Date().toISOString(),
+    })
     setDraft(null)
     setSaved(true)
     clearTimeout(timer.current)
@@ -47,99 +52,113 @@ export default function Goals({ goals, onUpdateGoals }) {
   ]
 
   const placeholders = [
-    "e.g., Introduce myself using the 3-Part Intro to 3 new people",
-    "e.g., Use the Small Talk Formula in the break room every day",
-    "e.g., Go to Friday drinks and stay for at least 30 minutes",
-    "e.g., Give feedback using the Feedback Sandwich with a colleague",
-    "e.g., Use 5 slang terms naturally in one day"
+    "e.g. Use the 3-Part Intro with 3 new people",
+    "e.g. Use the Small Talk Formula each day",
+    "e.g. Stay 30 mins at Friday drinks or coffee",
+    "e.g. Try the Feedback Sandwich with a colleague",
+    "e.g. Use 3 Aussie slang terms naturally"
   ]
 
   return (
-    <div className="space-y-7 md:space-y-9">
-      <div className="pt-2 md:pt-0">
-        <p className="text-[0.65rem] uppercase tracking-[0.25em] text-primary font-semibold mb-2">Your Direction</p>
-        <h1 className="font-display text-[1.5rem] md:text-[2rem] text-text">Your Goals</h1>
-        <p className="text-text-secondary text-[0.85rem] mt-1.5">What does belonging look like for you?</p>
-      </div>
-
-      {/* Vision */}
-      <div className="card-glow p-6 md:p-8 space-y-4 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-primary/[0.05] to-transparent rounded-bl-full" />
-        <div className="relative">
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="text-xl">🏠</span>
-            <h2 className="text-[0.9375rem] font-bold text-text">Your belonging vision</h2>
-          </div>
-          <p className="text-[0.8rem] text-text-secondary mb-4 leading-relaxed">
-            Close your eyes. Imagine your ideal workday where you feel completely at home. What does that look like?
-          </p>
-          <textarea id="goals-vision" aria-label="Your belonging vision" value={vision} onChange={e => setVision(e.target.value)}
-            placeholder="For me, belonging would look like..."
-            className="input" rows={4} />
-        </div>
-      </div>
-
-      {/* Prompts */}
-      <div className="card p-5 md:p-7 space-y-3">
-        <p className="text-[0.65rem] text-text-secondary font-semibold uppercase tracking-[0.15em]">Need an idea? Tap a sentence to add it</p>
-        <div className="space-y-2.5">
-          {prompts.map((p, i) => (
-            <button
-              key={i}
-              onClick={() => setVision(prev => prev ? `${prev}\n${p}` : p)}
-              className="w-full text-left text-[0.8rem] text-text-secondary bg-surface-2 border border-border rounded-xl p-4 hover:border-cyan hover:text-cyan transition-all leading-relaxed"
-              style={{ animation: `enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.06}s both` }}
-            >
-              <span className="font-display-italic">"{p}"</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Weekly Goals */}
+    <div className="space-y-8 lg:space-y-10">
       <div>
-        <p className="text-[0.65rem] uppercase tracking-[0.2em] text-text-secondary font-semibold mb-4 px-1">Weekly Goals</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4, 5].map((week, i) => (
-            <div key={week} className="card p-5 md:p-7 space-y-3" style={{ animation: `enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.08}s both` }}>
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-primary-light flex items-center justify-center">
-                  <span className="text-[0.75rem] font-bold text-primary">W{week}</span>
-                </div>
-                <div>
-                  <p className="text-[0.8125rem] font-semibold text-text">Week {week}</p>
-                  <p className="text-[0.7rem] text-text-tertiary">{weekDesc[i]}</p>
-                </div>
-              </div>
-              <input
-                type="text"
-                id={`goal-week-${week}`}
-                aria-label={`Week ${week} goal`}
-                value={weeklyGoals[i]}
-                onChange={e => updateGoal(i, e.target.value)}
-                placeholder={placeholders[i]}
-                className="input"
-              />
-            </div>
-          ))}
-        </div>
+        <h1 className="font-display text-[1.625rem] md:text-[2rem] font-bold text-ink leading-[1.15]">
+          Your Goals
+        </h1>
+        <p className="text-[0.9375rem] text-ink-secondary mt-1">
+          What does belonging at work look like for you?
+        </p>
       </div>
 
-      <button
-        onClick={handleSave}
-        className={`w-full py-4 rounded-xl text-[0.9375rem] font-semibold transition-all ${
-          saved ? 'bg-success text-text-inverse' : 'btn-primary'
-        }`}
-      >
-        {saved ? 'Saved!' : 'Save Goals'}
-      </button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left: Belonging Vision + Flat Starter Prompts */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+          <div className="bg-surface-card border border-rule rounded-2xl p-5 md:p-6 space-y-3">
+            <label htmlFor="goals-vision" className="block font-display text-[1.125rem] font-semibold text-ink">
+              Your belonging vision
+            </label>
+            <p className="text-[0.875rem] text-ink-secondary leading-relaxed">
+              Imagine your ideal workday where you feel completely at home. What does that look like?
+            </p>
+            <textarea
+              id="goals-vision"
+              value={vision}
+              onChange={e => setVision(e.target.value)}
+              placeholder="For me, belonging would look like..."
+              className="input"
+              rows={4}
+            />
+          </div>
 
-      {goals.lastUpdated && (
-        <p className="text-[0.65rem] text-text-tertiary text-center">
-          Last saved {new Date(goals.lastUpdated).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-        </p>
-      )}
-      <div className="h-4" />
+          <div>
+            <p className="text-[0.8125rem] font-semibold text-ink-secondary mb-2">
+              Need an idea? Tap a sentence to add it:
+            </p>
+            <div className="divide-y divide-rule border-y border-rule">
+              {prompts.map((p, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setVision(prev => prev ? `${prev}\n${p}` : p)}
+                  className="w-full min-h-[44px] py-2.5 px-2 text-left text-[0.875rem] text-ink-secondary hover:text-navy hover:bg-paper-2/70 flex items-center justify-between gap-3 cursor-pointer transition-[background-color,color] duration-[120ms] ease-[var(--ease-out)]"
+                >
+                  <span>&ldquo;{p}&rdquo;</span>
+                  <Plus size={15} className="shrink-0 text-ink-muted" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Flat Divided Weekly Goals */}
+        <div className="lg:col-span-7 space-y-6">
+          <h2 className="font-display text-[1.125rem] md:text-[1.25rem] font-semibold text-ink pb-3 border-b border-rule">
+            Weekly goals
+          </h2>
+
+          <div className="divide-y divide-rule border-b border-rule">
+            {[1, 2, 3, 4, 5].map((week, i) => (
+              <div key={week} className="py-4 space-y-2.5">
+                <label
+                  htmlFor={`goal-week-${week}`}
+                  className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-3"
+                >
+                  <span className="text-[0.9375rem] font-semibold text-ink shrink-0">
+                    Week {week}
+                  </span>
+                  <span className="text-[0.8125rem] text-ink-muted">
+                    {weekDesc[i]}
+                  </span>
+                </label>
+                <input
+                  type="text"
+                  id={`goal-week-${week}`}
+                  value={weeklyGoals[i]}
+                  onChange={e => updateGoal(i, e.target.value)}
+                  placeholder={placeholders[i]}
+                  className="input min-h-[46px]"
+                />
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            className={`w-full min-h-[48px] rounded-lg text-[0.9375rem] font-semibold whitespace-nowrap cursor-pointer transition-[background-color,color] duration-[120ms] ease-[var(--ease-out)] ${
+              saved ? 'bg-complete text-ink-on-navy' : 'btn-primary'
+            }`}
+          >
+            {saved ? 'Saved!' : 'Save Goals'}
+          </button>
+
+          {goals.lastUpdated && (
+            <p className="text-[0.75rem] text-ink-muted text-center">
+              Last saved {new Date(goals.lastUpdated).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+            </p>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

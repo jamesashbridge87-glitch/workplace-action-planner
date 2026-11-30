@@ -1,0 +1,72 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · genre: modern-minimal · macrostructure: Workbench
+ * design-system: docs/reviews/2026-11-30-redesign-plan.md · designed-as-app
+ * theme: custom (Product-UI Navy + Cyan on warm light paper)
+ * paper: oklch(97.2% 0.006 85) (#F7F6F2) · primary: #1A1A2E · accent: #11E8F6
+ * fonts: Fraunces Variable (roman) + DM Sans Variable
+ * contrast: pass (40-41) · mobile: pass (34, 49, 50-57)
+ */
+
+:root {
+  /* Paper & surfaces */
+  --color-paper: oklch(97.2% 0.006 85);          /* #F7F6F2 warm light paper */
+  --color-paper-2: oklch(94.5% 0.008 85);        /* #EFECE6 recessed track / tint */
+  --color-surface-card: oklch(98.6% 0.004 85);   /* #FCFBF9 raised surface */
+
+  /* Brand primary & single accent (17 Aug 2026 Product-UI ruling) */
+  --color-navy: #1A1A2E;                         /* oklch(22.2% 0.034 278) */
+  --color-navy-hover: oklch(27% 0.038 278);      /* #252542 */
+  --color-navy-tint: oklch(93.5% 0.014 278);     /* #EAEAF3 */
+  --color-accent: #11E8F6;                       /* oklch(85.1% 0.147 202) — Navy surfaces & hovers only */
+
+  /* Ink */
+  --color-ink: oklch(19.5% 0.022 278);           /* #141424 primary ink (16.4:1 on paper) */
+  --color-ink-secondary: oklch(40% 0.020 278);   /* #46465A secondary ink (8.5:1 on paper) */
+  --color-ink-muted: oklch(50% 0.018 278);       /* #626276 muted ink (5.6:1 on paper) */
+  --color-ink-on-navy: oklch(97.5% 0.005 85);    /* #F8F7F4 (15.9:1 on navy) */
+  --color-ink-on-navy-muted: oklch(79% 0.016 278); /* #B9B9CE (7.6:1 on navy) */
+
+  /* Rules & borders */
+  --color-rule: oklch(88.5% 0.008 85);           /* #DFDDD5 1px hairline */
+  --color-rule-strong: oklch(80% 0.010 85);      /* #C6C3B9 control borders */
+
+  /* Semantic status (restrained, non-neon) */
+  --color-complete: oklch(45% 0.095 162);        /* #146348 (7.1:1 on complete-bg) */
+  --color-complete-bg: oklch(94% 0.025 162);     /* #E4F2EC */
+  --color-error: oklch(48% 0.17 28);             /* #B42318 */
+  --color-error-bg: oklch(94% 0.03 28);          /* #FEE4E2 */
+
+  /* Typography */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;       /* 12px strict floor */
+  --text-sm: 0.875rem;      /* 14px */
+  --text-base: 1rem;        /* 16px */
+  --text-lg: 1.125rem;      /* 18px */
+  --text-xl: 1.5rem;        /* 24px */
+  --text-2xl: 2rem;         /* 32px */
+  --text-hero: clamp(2.75rem, 5vw, 3.75rem);
+
+  /* Spacing (4pt scale) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Motion (calm ease-out, no bounce) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 380ms;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+}

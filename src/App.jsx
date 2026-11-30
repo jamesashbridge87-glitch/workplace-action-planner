@@ -22,7 +22,7 @@ function App() {
   const [journalEntries, setJournalEntries] = useLocalStorage('yau-journal', [], Array.isArray)
   const [goals, setGoals] = useLocalStorage('yau-goals', { belongingVision: '', weeklyGoals: ['', '', '', '', ''] }, isPlainObject)
 
-  const { percent: overallPercent } = getProgress(completedActions)
+  const { completedCount, totalActions, percent: overallPercent } = getProgress(completedActions)
 
   const handleToggleAction = (id) => {
     setCompletedActions(prev => ({ ...prev, [id]: !prev[id] }))
@@ -41,75 +41,98 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-bg">
-      <div className="glow" />
-
-      {/* ─── Desktop Top Nav ─── */}
-      <header className="hidden md:block sticky top-0 z-50 bg-bg/80 backdrop-blur-xl border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 lg:px-12 flex items-center h-[4.25rem]">
-          <div className="flex items-center gap-2.5 mr-10 shrink-0">
-            <p className="text-[0.55rem] uppercase tracking-[0.3em] text-primary font-semibold">YAU</p>
-            <div className="w-px h-5 bg-border" />
-            <h1 className="font-display text-[0.9375rem] text-text">Action Planner</h1>
+    <div className="min-h-dvh bg-paper text-ink">
+      {/* ─── Desktop Top Nav (Navy Product-UI anchor) ─── */}
+      <header className="hidden md:block sticky top-0 z-50 bg-navy border-b border-white/10">
+        <div className="max-w-[1120px] mx-auto px-8 lg:px-12 flex items-center h-16">
+          <div className="flex items-center gap-3 mr-8 shrink-0">
+            <img src="/yau-logo.png" alt="Your Aussie Uncle" className="w-9 h-9 rounded-lg shrink-0" />
+            <span className="font-display text-[1rem] font-semibold text-ink-on-navy tracking-tight whitespace-nowrap">
+              Your Aussie Uncle
+            </span>
           </div>
-          <nav className="flex items-center gap-1">
+
+          <nav className="flex items-center gap-1" aria-label="Main navigation">
             {tabs.map(tab => {
               const Icon = tab.icon
               const active = activeTab === tab.id
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[0.8125rem] font-medium transition-all duration-200 ${
+                  className={`relative flex items-center gap-2 min-h-[44px] px-3.5 rounded-lg text-[0.875rem] font-medium whitespace-nowrap cursor-pointer transition-[background-color,color] duration-[120ms] ease-[var(--ease-out)] ${
                     active
-                      ? 'bg-primary/10 text-text'
-                      : 'text-text-secondary hover:text-text hover:bg-white/[0.03]'
+                      ? 'bg-white/10 text-ink-on-navy'
+                      : 'text-ink-on-navy-muted hover:text-ink-on-navy hover:bg-white/[0.06]'
                   }`}
                 >
-                  <Icon size={16} strokeWidth={active ? 2.2 : 1.6} className={active ? 'text-primary' : ''} />
+                  <Icon
+                    size={16}
+                    strokeWidth={active ? 2.2 : 1.7}
+                    className={active ? 'text-accent' : ''}
+                    aria-hidden="true"
+                  />
                   {tab.label}
+                  {active && (
+                    <span className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-accent" aria-hidden="true" />
+                  )}
                 </button>
               )
             })}
           </nav>
-          <div className="ml-auto flex items-center gap-3.5 pl-8">
-            <span className="text-[0.8rem] font-display text-text-secondary">{overallPercent}%</span>
-            <div className="w-28 progress-track">
-              <div className="progress-bar" style={{ width: `${overallPercent}%` }} />
+
+          <div className="ml-auto flex items-center gap-3 pl-6 shrink-0">
+            <span className="text-[0.8125rem] font-medium text-ink-on-navy-muted tabular-nums whitespace-nowrap">
+              {completedCount}/{totalActions} done
+            </span>
+            <div className="w-24 h-1.5 rounded-full bg-white/15 overflow-hidden">
+              <div
+                className="w-full h-full rounded-full bg-accent transition-transform duration-[380ms] ease-[var(--ease-out)]"
+                style={{ transform: `translateX(-${100 - overallPercent}%)` }}
+              />
             </div>
           </div>
         </div>
       </header>
 
       {/* ─── Content (rendered once) ─── */}
-      <main className="px-5 pt-5 pb-28 md:max-w-[960px] md:mx-auto md:px-10 lg:px-14 md:py-12">
+      <main className="px-4 sm:px-6 pt-5 pb-24 md:max-w-[1120px] md:mx-auto md:px-8 lg:px-12 md:py-10">
         {content[activeTab]}
       </main>
 
-      {/* ─── Mobile Bottom Nav ─── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg/90 backdrop-blur-2xl border-t border-white/[0.06] px-2 pb-[env(safe-area-inset-bottom)]">
-        <div className="flex justify-around items-center max-w-lg mx-auto py-2">
+      {/* ─── Mobile Bottom Nav (12px labels, fits 320px without wrap) ─── */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface-card border-t border-rule pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-5 max-w-lg mx-auto px-1">
           {tabs.map(tab => {
             const Icon = tab.icon
             const active = activeTab === tab.id
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={active ? 'page' : undefined}
-                className="relative flex flex-col items-center py-1.5 px-3"
+                className="relative flex flex-col items-center justify-center min-h-[56px] py-1.5 px-0.5 whitespace-nowrap cursor-pointer"
               >
                 {active && (
-                  <div className="absolute -top-[1px] left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-full bg-primary"
-                       style={{ boxShadow: '0 0 10px rgba(255,101,190,0.5)' }} />
+                  <span className="absolute top-0 left-3 right-3 h-[2.5px] rounded-b-full bg-navy" aria-hidden="true" />
                 )}
                 <Icon
-                  size={21}
-                  strokeWidth={active ? 2.2 : 1.5}
-                  className={`transition-colors ${active ? 'text-primary' : 'text-text-tertiary'}`}
+                  size={20}
+                  strokeWidth={active ? 2.2 : 1.6}
+                  className={active ? 'text-navy' : 'text-ink-muted'}
+                  aria-hidden="true"
                 />
-                <span className={`text-[0.6rem] mt-1 font-semibold ${active ? 'text-primary' : 'text-text-tertiary'}`}>
+                <span
+                  className={`text-[0.75rem] leading-tight mt-1 tracking-[-0.01em] ${
+                    active ? 'font-semibold text-navy' : 'font-medium text-ink-muted'
+                  }`}
+                >
                   {tab.label}
                 </span>
               </button>
