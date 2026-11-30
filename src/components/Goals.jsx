@@ -43,7 +43,7 @@ export default function Goals({ goals, onUpdateGoals }) {
     "Everyday Conversations. Small talk, emails, meetings.",
     "Social Situations. Lunches, drinks, building relationships.",
     "Professional Conversations. Feedback, requests, difficult chats.",
-    "Slang, Humour & Identity. Own your voice. You belong."
+    "Slang, Humour & Identity. Speak naturally. You belong."
   ]
 
   const placeholders = [
@@ -57,7 +57,7 @@ export default function Goals({ goals, onUpdateGoals }) {
   return (
     <div className="space-y-7 md:space-y-9">
       <div className="pt-2 md:pt-0">
-        <p className="text-[0.65rem] uppercase tracking-[0.25em] text-primary font-semibold mb-2">Define Your Why</p>
+        <p className="text-[0.65rem] uppercase tracking-[0.25em] text-primary font-semibold mb-2">Your Direction</p>
         <h1 className="font-display text-[1.5rem] md:text-[2rem] text-text">Your Goals</h1>
         <p className="text-text-secondary text-[0.85rem] mt-1.5">What does belonging look like for you?</p>
       </div>
@@ -81,7 +81,7 @@ export default function Goals({ goals, onUpdateGoals }) {
 
       {/* Prompts */}
       <div className="card p-5 md:p-7 space-y-3">
-        <p className="text-[0.65rem] text-text-secondary font-semibold uppercase tracking-[0.15em]">Need a spark?</p>
+        <p className="text-[0.65rem] text-text-secondary font-semibold uppercase tracking-[0.15em]">Need an idea? Tap a sentence to add it</p>
         <div className="space-y-2.5">
           {prompts.map((p, i) => (
             <button

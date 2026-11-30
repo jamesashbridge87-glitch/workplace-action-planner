@@ -134,7 +134,7 @@ export default function Journal({ journalEntries, onAddEntry }) {
           <div className="card p-5 md:p-7 space-y-3">
             <label htmlFor="j-try-next" className="text-[0.7rem] font-bold text-cyan uppercase tracking-wider">What will I try differently?</label>
             <textarea id="j-try-next" value={tryNext} onChange={e => setField('tryNext', e.target.value)}
-              placeholder="One small thing you want to push yourself on..."
+              placeholder="One small thing you want to try next week..."
               className="input" rows={3} />
           </div>
 

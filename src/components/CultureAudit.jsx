@@ -33,8 +33,8 @@ export default function CultureAudit({ auditScores, onUpdateScores }) {
           <div className="relative">
             <p className="font-display text-[4.5rem] md:text-[6rem] gradient-text leading-none">{pct}%</p>
             <p className="text-text-secondary text-[0.85rem] mt-4 font-display-italic leading-relaxed max-w-sm mx-auto">
-              {pct >= 80 ? "You're thriving! Keep building on your strengths." :
-               pct >= 60 ? "You're on your way. A few focused areas will make a big difference." :
+              {pct >= 80 ? "You're doing really well! Keep building on your strengths." :
+               pct >= 60 ? "You have a solid start. Practising a few key areas will make a big difference." :
                pct >= 40 ? "Good foundation. The weekly actions will help you grow fast." :
                "Everyone starts somewhere. The fact you're here shows real courage."}
             </p>

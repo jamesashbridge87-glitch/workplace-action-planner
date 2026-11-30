@@ -99,14 +99,14 @@ export function getRecommendations(scores) {
 function getAdvice(categoryId, level) {
   const advice = {
     "small-talk": {
-      low: "Small talk is your biggest growth area. Week 1 teaches the basics: start with 'How's it going?' and use the Small Talk Formula from Week 2 (Ask, Listen, Share briefly, Move on). Even 'morning!' counts.",
-      mid: "You're getting there. Practise the Small Talk Formula daily: Ask, Listen, Share, Move on. Use the Monday opener 'How was your weekend?' from Week 2 to build consistency.",
-      high: "You're a natural! Keep using small talk to deepen relationships. Try connecting with people outside your immediate team, like Week 3 suggests (join a lunch conversation without waiting to be invited)."
+      low: "Small talk is the best place to start. Week 1 covers the basics: say 'How's it going?' and use the Small Talk Formula from Week 2 (Ask, Listen, Share briefly, Move on). Even 'morning!' counts.",
+      mid: "You're making good progress. Practise the Small Talk Formula each day: Ask, Listen, Share, Move on. Use the Monday question 'How was your weekend?' from Week 2 until it feels natural.",
+      high: "Small talk already feels natural for you! Keep using it to build closer work friendships. Try chatting with people outside your own team, like Week 3 suggests (join a lunch conversation without waiting to be invited)."
     },
     "humour": {
-      low: "Aussie humour takes time to decode. Week 5 breaks it down: 'taking the piss' means friendly teasing, and sarcasm like 'Living the dream' means the opposite. Start by observing what gets laughs.",
-      mid: "You're picking up the vibe. Week 5 teaches that self-deprecating humour is your safest bet. Try 'I'm hopeless before my morning coffee' and watch the reaction.",
-      high: "Your sense of humour is clicking. You're reading the room well. This is a huge sign of cultural confidence, as Week 5 explains."
+      low: "Aussie humour takes time to read. Week 5 shows what it actually means: 'taking the piss' means friendly teasing, and sarcasm like 'Living the dream' means the opposite. Start by noticing what makes people laugh.",
+      mid: "You're starting to get how Aussie humour works. Week 5 shows why gentle jokes about yourself are the easiest way to join in. Try 'I'm hopeless before my morning coffee' and see how people respond.",
+      high: "You understand Aussie humour well, and you can tell when colleagues are joking. That is a big sign of workplace confidence, as Week 5 explains."
     },
     "meetings": {
       low: "Meetings can feel intimidating, but Week 2 gives you the phrases: 'Can I jump in here?' and 'Just to add to that...' Start by making one comment per meeting.",
@@ -115,13 +115,13 @@ function getAdvice(categoryId, level) {
     },
     "social": {
       low: "Social events are where real bonds form. Week 3 covers everything from break room chats to Friday drinks. Start small: go to one event, stay for 30 minutes.",
-      mid: "You're showing up, which is half the battle. Week 3 teaches 'shouting rounds' and how to exit gracefully: 'Better get back to it.'",
+      mid: "You're going along to social events, and that's the hardest part done. Week 3 explains 'shouting rounds' (taking turns buying drinks) and how to leave a chat politely: 'Better get back to it.'",
       high: "You're thriving socially. You're building the kind of relationships Week 3 talks about, the ones that make work feel like belonging."
     },
     "feedback": {
-      low: "Feedback in Australia is often indirect. Week 4 teaches the 4 steps: Listen, Thank, Ask questions, Take time. 'Thanks for letting me know' is your go-to.",
-      mid: "You're getting better at the feedback dance. Week 4's Feedback Sandwich (Positive, Issue, Solution, Support) will take you to the next level.",
-      high: "You handle feedback like a pro. Week 4's Ask Structure (Meeting, Request, Reasoning, Listen, Negotiate) can help you push for what you need."
+      low: "Feedback in Australia is often indirect. Week 4 teaches the 4 steps: Listen, Thank, Ask questions, Take time. 'Thanks for letting me know' is a great phrase to start with.",
+      mid: "You're getting more comfortable giving and receiving feedback. Week 4's Feedback Sandwich (Positive, Issue, Solution, Support) gives you a clear structure to use.",
+      high: "You handle feedback with real confidence. Week 4's Ask Structure (Meeting, Request, Reasoning, Listen, Negotiate) will help you ask clearly for what you need."
     }
   }
   return advice[categoryId]?.[level] || ""

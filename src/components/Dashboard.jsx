@@ -17,11 +17,11 @@ export default function Dashboard({ completedActions, journalEntries }) {
   }, [journalEntries])
 
   const msg = pct === 0
-    ? "Ready to start? Pick one small action to begin."
-    : pct < 25 ? "Good start. Keep going, one step at a time. 🌱"
-    : pct < 50 ? "You are building momentum. Well done."
-    : pct < 75 ? "You are past the halfway point. Great work."
-    : pct < 100 ? "Nearly there. You are doing really well."
+    ? "Ready to start? Pick one small action from Week 1."
+    : pct < 25 ? "Good start. Keep going, one small action at a time. 🌱"
+    : pct < 50 ? "You're making steady progress. Well done."
+    : pct < 75 ? "You're over halfway there. Great work."
+    : pct < 100 ? "Almost finished. You're doing really well."
     : "You did it! You belong here. 🎉"
 
   return (

@@ -77,7 +77,7 @@ export default function WeeklyActions({ completedActions, onToggleAction }) {
 
         {pct === 100 && (
           <p className="text-success text-[0.85rem] font-semibold text-center" style={{ animation: 'celebrate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
-            Week {activeWeek} complete! You legend!
+            Week {activeWeek} complete! Well done! 🎉
           </p>
         )}
       </div>
