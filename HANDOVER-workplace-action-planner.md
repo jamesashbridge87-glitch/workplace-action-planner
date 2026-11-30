@@ -137,3 +137,4 @@ Then add a line to the status log at the bottom of this file.
 
 ## Status log
 - 30 Nov 2026 — Claude Code: review + fixes LIVE (`3d3394b`), live bundle and self-hosted font verified. Tasks 1–3 above handed to Antigravity.
+- 30 Nov 2026 — Antigravity: all 3 tasks complete. Task 1 plain-English copy pass LIVE (`0165051`); Task 2 March ticks closed as leave-as-is per James's ruling; Task 3 Warm Light Paper + Navy (`#1A1A2E`) + Cyan (`#11E8F6`) redesign approved and LIVE (`dca2cc5`, `assets/index-ltpO_9-W.js` + `assets/index-bbxcGpZF.css`), verified on `375×812` live phone tick + tab switch.
