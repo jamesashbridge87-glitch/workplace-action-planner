@@ -1,23 +1,39 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { useLocalStorage, isPlainObject } from '../hooks/useLocalStorage'
 
 export default function Goals({ goals, onUpdateGoals }) {
-  const [vision, setVision] = useState(goals.belongingVision || '')
-  const [weeklyGoals, setWeeklyGoals] = useState(goals.weeklyGoals || ['', '', '', '', ''])
+  const [draft, setDraft] = useLocalStorage('yau-goals-draft', null, v => v === null || isPlainObject(v))
   const [saved, setSaved] = useState(false)
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const normaliseWeekly = (arr) => Array.from({ length: 5 }, (_, i) => (Array.isArray(arr) && typeof arr[i] === 'string' ? arr[i] : ''))
+  const vision = typeof draft?.vision === 'string' ? draft.vision : (typeof goals.belongingVision === 'string' ? goals.belongingVision : '')
+  const weeklyGoals = normaliseWeekly(draft?.weeklyGoals ?? goals.weeklyGoals)
+
+  const setVision = (fn) => setDraft(prev => {
+    const cur = typeof prev?.vision === 'string' ? prev.vision : vision
+    const next = typeof fn === 'function' ? fn(cur) : fn
+    return { vision: next, weeklyGoals: normaliseWeekly(prev?.weeklyGoals ?? weeklyGoals) }
+  })
+
+  const updateGoal = (i, val) => setDraft(prev => {
+    const u = normaliseWeekly(prev?.weeklyGoals ?? weeklyGoals)
+    u[i] = val
+    return { vision: typeof prev?.vision === 'string' ? prev.vision : vision, weeklyGoals: u }
+  })
 
   const handleSave = () => {
     onUpdateGoals({ belongingVision: vision.trim(), weeklyGoals: weeklyGoals.map(g => g.trim()), lastUpdated: new Date().toISOString() })
+    setDraft(null)
     setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
-  }
-
-  const updateGoal = (i, val) => {
-    const u = [...weeklyGoals]; u[i] = val; setWeeklyGoals(u)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setSaved(false), 2000)
   }
 
   const prompts = [
     "I want to feel comfortable enough to...",
-    "By the end of 30 days, I hope I can...",
+    "By the end of 5 weeks, I hope I can...",
     "The moment I'll know I belong is when...",
     "I want my colleagues to see me as..."
   ]
@@ -57,7 +73,7 @@ export default function Goals({ goals, onUpdateGoals }) {
           <p className="text-[0.8rem] text-text-secondary mb-4 leading-relaxed">
             Close your eyes. Imagine your ideal workday where you feel completely at home. What does that look like?
           </p>
-          <textarea value={vision} onChange={e => setVision(e.target.value)}
+          <textarea id="goals-vision" aria-label="Your belonging vision" value={vision} onChange={e => setVision(e.target.value)}
             placeholder="For me, belonging would look like..."
             className="input" rows={4} />
         </div>
@@ -97,6 +113,8 @@ export default function Goals({ goals, onUpdateGoals }) {
               </div>
               <input
                 type="text"
+                id={`goal-week-${week}`}
+                aria-label={`Week ${week} goal`}
                 value={weeklyGoals[i]}
                 onChange={e => updateGoal(i, e.target.value)}
                 placeholder={placeholders[i]}

@@ -2,8 +2,13 @@ import { useState } from 'react'
 import { weeklyActions } from '../data/weeklyActions'
 import { Lightbulb } from 'lucide-react'
 
+function firstOpenWeek(completedActions) {
+  const open = weeklyActions.find(w => !w.actions.every(a => completedActions[a.id]))
+  return open ? open.week : weeklyActions[weeklyActions.length - 1].week
+}
+
 export default function WeeklyActions({ completedActions, onToggleAction }) {
-  const [activeWeek, setActiveWeek] = useState(1)
+  const [activeWeek, setActiveWeek] = useState(() => firstOpenWeek(completedActions))
   const [showTip, setShowTip] = useState(null)
   const [justChecked, setJustChecked] = useState(null)
 
@@ -89,27 +94,37 @@ export default function WeeklyActions({ completedActions, onToggleAction }) {
               style={{ animation: `enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.05}s both` }}
             >
               <div className="flex items-start gap-4 p-5 md:p-6">
-                <div
-                  onClick={() => handleToggle(action.id)}
-                  className={`check mt-0.5 ${checked ? 'done' : ''}`}
-                  style={popped ? { animation: 'pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' } : {}}
-                >
-                  {checked && (
-                    <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  )}
-                </div>
-                <p className={`text-[0.875rem] md:text-[0.9375rem] flex-1 leading-relaxed ${checked ? 'text-text-secondary line-through' : 'text-text'}`}>
-                  {action.text}
-                </p>
                 <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={!!checked}
+                  onClick={() => handleToggle(action.id)}
+                  className="flex items-start gap-4 flex-1 min-w-0 min-h-[44px] text-left cursor-pointer bg-transparent border-0 p-0"
+                >
+                  <span
+                    className={`check mt-0.5 ${checked ? 'done' : ''}`}
+                    style={popped ? { animation: 'pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' } : {}}
+                  >
+                    {checked && (
+                      <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    )}
+                  </span>
+                  <span className={`text-[0.875rem] md:text-[0.9375rem] flex-1 leading-relaxed ${checked ? 'text-text-secondary line-through' : 'text-text'}`}>
+                    {action.text}
+                  </span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setShowTip(showTip === action.id ? null : action.id)}
-                  className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                  aria-label={showTip === action.id ? 'Hide tip' : 'Show tip'}
+                  aria-expanded={showTip === action.id}
+                  className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all ${
                     showTip === action.id ? 'bg-cyan-light text-cyan' : 'text-text-tertiary hover:text-cyan hover:bg-cyan-light'
                   }`}
                 >
-                  <Lightbulb size={17} strokeWidth={1.8} />
+                  <Lightbulb size={17} strokeWidth={1.8} aria-hidden="true" />
                 </button>
               </div>
               {showTip === action.id && (

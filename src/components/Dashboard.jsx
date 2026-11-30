@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import { weeklyActions } from '../data/weeklyActions'
-import { Sparkles, ArrowRight } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
+import { getProgress } from '../hooks/useLocalStorage'
 
 export default function Dashboard({ completedActions, journalEntries }) {
-  const totalActions = weeklyActions.reduce((sum, w) => sum + w.actions.length, 0)
-  const completedCount = Object.values(completedActions).filter(Boolean).length
-  const pct = Math.round((completedCount / totalActions) * 100)
+  const { totalActions, completedCount, percent: pct } = getProgress(completedActions)
 
   const weeks = weeklyActions.map(week => {
     const done = week.actions.filter(a => completedActions[a.id]).length
@@ -14,16 +13,16 @@ export default function Dashboard({ completedActions, journalEntries }) {
 
   const confidenceTrend = useMemo(() => {
     if (!journalEntries?.length) return []
-    return journalEntries.filter(e => e.confidence).map(e => ({ week: e.week, val: e.confidence }))
+    return journalEntries.filter(e => e.confidence).map(e => ({ week: e.week, val: e.confidence })).slice(-5)
   }, [journalEntries])
 
   const msg = pct === 0
-    ? "Ready to start? Every journey begins with a single 'g'day'."
-    : pct < 25 ? "You've taken the first steps. Keep going!"
-    : pct < 50 ? "Almost halfway. Real momentum building!"
-    : pct < 75 ? "Over halfway! You're finding your rhythm."
-    : pct < 100 ? "Nearly there. The finish line is close."
-    : "You did it! You belong here."
+    ? "Ready to start? Pick one small action to begin."
+    : pct < 25 ? "Good start. Keep going, one step at a time. 🌱"
+    : pct < 50 ? "You are building momentum. Well done."
+    : pct < 75 ? "You are past the halfway point. Great work."
+    : pct < 100 ? "Nearly there. You are doing really well."
+    : "You did it! You belong here. 🎉"
 
   return (
     <div className="space-y-8 md:space-y-10">
@@ -35,7 +34,7 @@ export default function Dashboard({ completedActions, journalEntries }) {
           Workplace<br />
           <span className="font-display-italic gradient-text text-[1.85rem]">Action Planner</span>
         </h1>
-        <p className="text-text-secondary text-[0.8rem] mt-3">30 days to workplace confidence</p>
+        <p className="text-text-secondary text-[0.8rem] mt-3">5 weeks to workplace confidence</p>
       </div>
 
       {/* ── Desktop Header ── */}
@@ -141,10 +140,11 @@ export default function Dashboard({ completedActions, journalEntries }) {
       {confidenceTrend.length > 0 && (
         <div className="card p-6 md:p-8">
           <h2 className="text-[0.7rem] uppercase tracking-[0.2em] text-text-secondary font-semibold mb-6">Confidence Trend</h2>
-          <div className="flex items-end gap-4 h-32">
+          <div className="flex items-end gap-4">
             {confidenceTrend.map((e, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-2">
                 <span className="text-[0.8rem] font-semibold text-text">{e.val}</span>
+                <div className="w-full h-24 flex items-end">
                 <div
                   className="w-full rounded-lg"
                   style={{
@@ -155,12 +155,17 @@ export default function Dashboard({ completedActions, journalEntries }) {
                     transition: 'height 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
                 />
+                </div>
                 <span className="text-[0.65rem] text-text-tertiary font-medium">W{e.week}</span>
               </div>
             ))}
           </div>
         </div>
       )}
+
+      <p className="text-[0.8rem] text-text-tertiary text-center leading-relaxed">
+        Your progress is saved on this device only. Open the planner in the same browser to keep it.
+      </p>
 
       <div className="h-4" />
     </div>

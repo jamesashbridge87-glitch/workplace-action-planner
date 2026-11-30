@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { useLocalStorage } from './hooks/useLocalStorage'
-import { weeklyActions } from './data/weeklyActions'
+import { useLocalStorage, getProgress, isPlainObject } from './hooks/useLocalStorage'
 import { LayoutDashboard, ListChecks, Compass, BookOpen, Target } from 'lucide-react'
 import Dashboard from './components/Dashboard'
 import WeeklyActions from './components/WeeklyActions'
@@ -18,14 +17,12 @@ const tabs = [
 
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
-  const [completedActions, setCompletedActions] = useLocalStorage('yau-actions', {})
-  const [auditScores, setAuditScores] = useLocalStorage('yau-audit', {})
-  const [journalEntries, setJournalEntries] = useLocalStorage('yau-journal', [])
-  const [goals, setGoals] = useLocalStorage('yau-goals', { belongingVision: '', weeklyGoals: ['', '', '', '', ''] })
+  const [completedActions, setCompletedActions] = useLocalStorage('yau-actions', {}, isPlainObject)
+  const [auditScores, setAuditScores] = useLocalStorage('yau-audit', {}, isPlainObject)
+  const [journalEntries, setJournalEntries] = useLocalStorage('yau-journal', [], Array.isArray)
+  const [goals, setGoals] = useLocalStorage('yau-goals', { belongingVision: '', weeklyGoals: ['', '', '', '', ''] }, isPlainObject)
 
-  const totalActions = weeklyActions.reduce((sum, w) => sum + w.actions.length, 0)
-  const completedCount = Object.values(completedActions).filter(Boolean).length
-  const overallPercent = Math.round((completedCount / totalActions) * 100)
+  const { percent: overallPercent } = getProgress(completedActions)
 
   const handleToggleAction = (id) => {
     setCompletedActions(prev => ({ ...prev, [id]: !prev[id] }))
@@ -63,6 +60,7 @@ function App() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
+                  aria-current={active ? 'page' : undefined}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[0.8125rem] font-medium transition-all duration-200 ${
                     active
                       ? 'bg-primary/10 text-text'
@@ -84,19 +82,10 @@ function App() {
         </div>
       </header>
 
-      {/* ─── Desktop Content ─── */}
-      <main className="hidden md:block">
-        <div className="max-w-[960px] mx-auto px-10 lg:px-14 py-12">
-          {content[activeTab]}
-        </div>
+      {/* ─── Content (rendered once) ─── */}
+      <main className="px-5 pt-5 pb-28 md:max-w-[960px] md:mx-auto md:px-10 lg:px-14 md:py-12">
+        {content[activeTab]}
       </main>
-
-      {/* ─── Mobile Layout ─── */}
-      <div className="md:hidden pb-28">
-        <div className="px-5 pt-5 pb-4">
-          {content[activeTab]}
-        </div>
-      </div>
 
       {/* ─── Mobile Bottom Nav ─── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg/90 backdrop-blur-2xl border-t border-white/[0.06] px-2 pb-[env(safe-area-inset-bottom)]">
@@ -108,6 +97,7 @@ function App() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
+                aria-current={active ? 'page' : undefined}
                 className="relative flex flex-col items-center py-1.5 px-3"
               >
                 {active && (

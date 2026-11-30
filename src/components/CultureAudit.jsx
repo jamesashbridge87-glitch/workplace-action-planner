@@ -13,6 +13,10 @@ export default function CultureAudit({ auditScores, onUpdateScores }) {
     onUpdateScores({ ...auditScores, [qid]: score })
   }
 
+  const totalQuestions = auditCategories.reduce((n, c) => n + c.questions.length, 0)
+  const answeredTotal = auditCategories.reduce((n, c) => n + c.questions.filter(q => auditScores[q.id] > 0).length, 0)
+  const left = totalQuestions - answeredTotal
+
   const results = allAnswered ? getRecommendations(auditScores) : null
 
   if (showResults && results) {
@@ -65,7 +69,6 @@ export default function CultureAudit({ auditScores, onUpdateScores }) {
   }
 
   const cat = auditCategories[currentCategory]
-  const answered = cat.questions.filter(q => auditScores[q.id] > 0).length
 
   return (
     <div className="space-y-7 md:space-y-9">
@@ -74,6 +77,10 @@ export default function CultureAudit({ auditScores, onUpdateScores }) {
         <h1 className="font-display text-[1.5rem] md:text-[2rem] text-text">Culture Audit</h1>
         <p className="text-text-secondary text-[0.85rem] mt-1.5">Rate your comfort level (1-5)</p>
       </div>
+
+      {allAnswered && (
+        <button onClick={() => setShowResults(true)} className="btn-primary w-full">See My Results</button>
+      )}
 
       {/* Category Nav */}
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
@@ -99,10 +106,10 @@ export default function CultureAudit({ auditScores, onUpdateScores }) {
 
       {/* Progress */}
       <div className="flex items-center gap-4">
-        <div className="progress-track flex-1">
-          <div className="progress-bar" style={{ width: `${((currentCategory * 3 + answered) / 15) * 100}%` }} />
+        <div className="progress-track flex-1" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={totalQuestions} aria-valuenow={answeredTotal}>
+          <div className="progress-bar" style={{ width: `${(answeredTotal / totalQuestions) * 100}%` }} />
         </div>
-        <span className="text-[0.75rem] text-text-secondary font-medium">{currentCategory + 1}/{auditCategories.length}</span>
+        <span className="text-[0.75rem] text-text-secondary font-medium">{answeredTotal}/{totalQuestions} answered</span>
       </div>
 
       {/* Questions */}
@@ -110,11 +117,14 @@ export default function CultureAudit({ auditScores, onUpdateScores }) {
         {cat.questions.map((q, qi) => (
           <div key={q.id} className="card p-5 md:p-7" style={{ animation: `enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) ${qi * 0.08}s both` }}>
             <p className="text-[0.875rem] md:text-[0.9375rem] text-text mb-5 leading-relaxed">{q.text}</p>
-            <div className="flex gap-2.5">
+            <div className="flex gap-2.5" role="group" aria-label={q.text}>
               {[1, 2, 3, 4, 5].map(score => (
                 <button
                   key={score}
+                  type="button"
                   onClick={() => handleScore(q.id, score)}
+                  aria-pressed={auditScores[q.id] === score}
+                  aria-label={`Score ${score} of 5`}
                   className={`flex-1 py-3 rounded-xl text-[0.9375rem] font-semibold transition-all duration-200 ${
                     auditScores[q.id] === score
                       ? 'bg-primary text-text-inverse shadow-[0_2px_12px_rgba(255,101,190,0.35)] scale-105'
@@ -144,7 +154,7 @@ export default function CultureAudit({ auditScores, onUpdateScores }) {
           <button onClick={() => setShowResults(true)} className="btn-primary flex-1">See My Results</button>
         ) : (
           <button disabled className="flex-1 py-3.5 rounded-xl text-[0.875rem] font-semibold bg-surface-2 text-text-tertiary cursor-not-allowed">
-            Answer all questions
+            {left} left to answer
           </button>
         )}
       </div>
